@@ -1,6 +1,5 @@
 import assert         from './_assert.js'
-import aabbSegOverlap from '../src/aabb-segment-overlap.js'
-import contact        from '../src/contact.js'
+import { aabbSegOverlap, contact } from '../collision-2d.js'
 import { vec2 }       from 'wgpu-matrix'
 
 
@@ -123,4 +122,29 @@ const hit = contact()
   assert.equal(hit.time, 0.25)
   assert.equal(hit.normal[0], -1)
   assert.equal(hit.normal[1], 0)
+}
+
+
+// Sliding along any edge misses, even when the stationary axis is negative zero.
+{
+  const box = { position: [ 0, 0 ], width: 32, height: 32 }
+  for (const edge of [ -16, 16 ]) {
+    for (const zero of [ 0, -0 ]) {
+      assert.equal(aabbSegOverlap(box, [ -32, edge ], [ 64, zero ]), false)
+      assert.equal(aabbSegOverlap(box, [ 32, edge ], [ -64, zero ]), false)
+      assert.equal(aabbSegOverlap(box, [ edge, -32 ], [ zero, 64 ]), false)
+      assert.equal(aabbSegOverlap(box, [ edge, 32 ], [ zero, -64 ]), false)
+    }
+  }
+}
+
+// An axis-aligned segment just inside the padded edge still hits.
+{
+  const box = { position: [ 6, -3 ], width: 16, height: 20 }
+  const crossing = contact()
+  assert.equal(aabbSegOverlap(box, [ 17, -23 ], [ -0, 40 ], 4, 0, crossing), true)
+  assert.equal(crossing.time, 0.25)
+  assert.deepEqual(crossing.position, [ 17, -13 ])
+  assert.deepEqual(crossing.normal, [ 0, -1 ])
+  assert.equal(aabbSegOverlap(box, [ 18, -23 ], [ -0, 40 ], 4, 0), false)
 }
