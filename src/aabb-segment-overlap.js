@@ -15,26 +15,29 @@ https://noonat.github.io/intersect/#aabb-vs-segment
 @return bool true if they intersect, false otherwise
 */
 export default function aabbSegmentOverlap (rect, pos, delta, paddingX=0, paddingY=0, contact=null) {
-    // if x or y is 0, result will be javascript Infinity
-    let scaleX = 1.0 / delta[0]
-    let scaleY = 1.0 / delta[1]
+    const halfx = rect.width / 2 + paddingX
+    const halfy = rect.height / 2 + paddingY
+    const posx = rect.position[0]
+    const posy = rect.position[1]
+    const parallelX = delta[0] === 0
+    const parallelY = delta[1] === 0
 
-    let signX = sign(scaleX)
-    let signY = sign(scaleY)
-    let halfx = rect.width / 2
-    let halfy = rect.height / 2
-    let posx = rect.position[0]
-    let posy = rect.position[1]
-    let nearTimeX = (posx - signX * (halfx + paddingX) - pos[0]) * scaleX
-    let nearTimeY = (posy - signY * (halfy + paddingY) - pos[1]) * scaleY
-    let farTimeX = (posx + signX * (halfx + paddingX) - pos[0]) * scaleX
-    let farTimeY = (posy + signY * (halfy + paddingY) - pos[1]) * scaleY
+    // A stationary axis only overlaps when the origin is strictly inside its slab.
+    // Otherwise an edge-aligned segment may produce 0 * Infinity below.
+    if (parallelX && (pos[0] <= posx - halfx || pos[0] >= posx + halfx))
+        return false
 
-    if (Number.isNaN(nearTimeY))
-        nearTimeY = Infinity
+    if (parallelY && (pos[1] <= posy - halfy || pos[1] >= posy + halfy))
+        return false
 
-    if (Number.isNaN(farTimeY))
-        farTimeY = Infinity
+    const scaleX = 1.0 / delta[0]
+    const scaleY = 1.0 / delta[1]
+    const signX = sign(scaleX)
+    const signY = sign(scaleY)
+    const nearTimeX = parallelX ? -Infinity : (posx - signX * halfx - pos[0]) * scaleX
+    const nearTimeY = parallelY ? -Infinity : (posy - signY * halfy - pos[1]) * scaleY
+    const farTimeX = parallelX ? Infinity : (posx + signX * halfx - pos[0]) * scaleX
+    const farTimeY = parallelY ? Infinity : (posy + signY * halfy - pos[1]) * scaleY
 
     if (nearTimeX > farTimeY || nearTimeY > farTimeX)
         return false

@@ -1,6 +1,5 @@
 import assert     from './_assert.js'
-import aabbSweep1 from '../src/aabb-aabb-sweep1.js'
-import contact    from '../src/contact.js'
+import { aabbSweep1, contact } from '../collision-2d.js'
 import { vec2 }   from 'wgpu-matrix'
 
 
@@ -112,3 +111,14 @@ const hit = contact()
     assert.almostEqual(hit.delta[1], -delta[1])
 }
 */
+
+
+// Sweeping parallel to a flush side should be unobstructed.
+{
+  const fixed = { position: [ 0, 0 ], width: 32, height: 32 }
+  const moving = { position: [ -24, -64 ], width: 16, height: 16 }
+  const sweep = contact()
+  assert.equal(aabbSweep1(fixed, moving, [ -0, 128 ], sweep), false)
+  assert.equal(sweep.time, 1)
+  assert.deepEqual(sweep.position, [ -24, 64 ])
+}
