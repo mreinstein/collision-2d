@@ -1,5 +1,5 @@
 import common          from './common.js'
-import plane           from '../src/plane.js'
+import plane           from '../src/Plane.js'
 import { vec2 }        from 'wgpu-matrix'
 import segmentNormal   from '../src/segment-normal.js'
 //import { setLength }   from '@footgun/vec2-gap'

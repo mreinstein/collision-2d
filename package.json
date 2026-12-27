@@ -32,5 +32,10 @@
     "robust-point-in-polygon": "^1.0.3",
     "segseg": "^1.0.0",
     "wgpu-matrix": "^3.4.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "sharp": "^0.35.6",
+    "sharp-apng": "^0.1.5"
   }
 }
